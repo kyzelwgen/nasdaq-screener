@@ -228,7 +228,9 @@ def tr(x, d=1):
 
 
 def B(m):
-    return (tr(m / 1000, 1) + " Mr $") if abs(m) >= 1000 else (tr(m, 0) + " Mn $")
+    sg = "−" if m < 0 else ""
+    m = abs(m)
+    return sg + ((tr(m / 1000, 1) + " Mr $") if m >= 1000 else (tr(m, 0) + " Mn $"))
 
 
 def P(x, sign=False):
@@ -258,7 +260,8 @@ def make_row(t, name, sec, mcap, price, iv, ivexp, p, F, year):
         else:
             s = "Nakit akışı verisi yok"
         if F["eq"] is not None and F["eq"] < 0:
-            s += f"; öz sermaye negatif ({B(F['eq'])}, geçmiş hisse geri alımları), toplam borç {B(F['debt'])}."
+            why = "birikmiş zararlar" if (F["ni"] is not None and F["ni"] < 0) else "geçmiş hisse geri alımları"
+            s += f"; öz sermaye negatif ({B(F['eq'])}, {why}), toplam borç {B(F['debt'])}."
             tags.append("Negatif öz sermaye")
         elif F["nd"] < 0:
             s += f"; bilançoda {B(-F['nd'])} net nakit var" + (f", borç/öz sermaye {tr(F['de'], 2)}." if F["de"] is not None else ".")
