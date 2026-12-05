@@ -27,9 +27,9 @@ import universe as UV  # noqa: E402
 PERM_REPS = 5000
 IS_FRAC = 0.70
 TARGET_DTE = 42
-AY = ["Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"]
-AY_UZUN = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos",
-           "Eylül", "Ekim", "Kasım", "Aralık"]
+AY = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+AY_UZUN = ["January", "February", "March", "April", "May", "June", "July", "August",
+           "September", "October", "November", "December"]
 
 
 def log(*a):
@@ -37,7 +37,7 @@ def log(*a):
 
 
 def tdate(d, long=False):
-    return f"{d.day} {(AY_UZUN if long else AY)[d.month - 1]} {d.year}"
+    return f"{(AY_UZUN if long else AY)[d.month - 1]} {d.day}, {d.year}"
 
 
 def fnum(x):
@@ -224,17 +224,17 @@ def financials(tk):
 
 # ---------------------------------------------------------------- Türkçe özet
 def tr(x, d=1):
-    return f"{x:,.{d}f}".replace(",", "X").replace(".", ",").replace("X", ".")
+    return f"{x:,.{d}f}"
 
 
 def B(m):
     sg = "−" if m < 0 else ""
     m = abs(m)
-    return sg + ((tr(m / 1000, 1) + " Mr $") if m >= 1000 else (tr(m, 0) + " Mn $"))
+    return sg + (("$" + tr(m / 1000, 1) + "B") if m >= 1000 else ("$" + tr(m, 0) + "M"))
 
 
 def P(x, sign=False):
-    return ("+" if sign and x > 0 else ("−" if x < 0 else "")) + "%" + tr(abs(x) * 100, 1)
+    return ("+" if sign and x > 0 else ("−" if x < 0 else "")) + tr(abs(x) * 100, 1) + "%"
 
 
 FIN_KEYS = ["fy", "rev", "revG", "gm", "om", "nm", "ni", "fcf", "fcfm", "cash", "debt", "nd", "de",
@@ -249,63 +249,63 @@ def make_row(t, name, sec, mcap, price, iv, ivexp, p, F, year):
     if F:
         r.update(F)
         fy = F["fy"].split("/")[-1]
-        s = f"{fy} mali yılında gelir {B(F['rev'])}" + (f" ({P(F['revG'], True)} yıllık). " if F["revG"] is not None else ". ")
+        s = f"FY{fy} revenue {B(F['rev'])}" + (f" ({P(F['revG'], True)} YoY). " if F["revG"] is not None else ". ")
         if F["ni"] is not None and F["om"] is not None:
-            s += (f"Faaliyet marjı {P(F['om'])}, net marj {P(F['nm'])}." if F["ni"] > 0
-                  else f"Faaliyet marjı {P(F['om'])}; net zarar {B(-F['ni'])}.")
+            s += (f"Operating margin {P(F['om'])}, net margin {P(F['nm'])}." if F["ni"] > 0
+                  else f"Operating margin {P(F['om'])}; net loss {B(-F['ni'])}.")
         S.append(s.strip())
         if F["fcf"] is not None:
-            s = (f"Serbest nakit akışı {B(F['fcf'])} (gelirin {P(F['fcfm'])})" if F["fcf"] > 0
-                 else f"Serbest nakit akışı negatif ({B(F['fcf'])})")
+            s = (f"Free cash flow {B(F['fcf'])} ({P(F['fcfm'])} of revenue)" if F["fcf"] > 0
+                 else f"Free cash flow negative ({B(F['fcf'])})")
         else:
-            s = "Nakit akışı verisi yok"
+            s = "No cash flow data"
         if F["eq"] is not None and F["eq"] < 0:
-            why = "birikmiş zararlar" if (F["ni"] is not None and F["ni"] < 0) else "geçmiş hisse geri alımları"
-            s += f"; öz sermaye negatif ({B(F['eq'])}, {why}), toplam borç {B(F['debt'])}."
-            tags.append("Negatif öz sermaye")
+            why = "accumulated losses" if (F["ni"] is not None and F["ni"] < 0) else "past buybacks"
+            s += f"; negative equity ({B(F['eq'])}, {why}), total debt {B(F['debt'])}."
+            tags.append("Negative equity")
         elif F["nd"] < 0:
-            s += f"; bilançoda {B(-F['nd'])} net nakit var" + (f", borç/öz sermaye {tr(F['de'], 2)}." if F["de"] is not None else ".")
-            tags.append("Net nakit")
+            s += f"; {B(-F['nd'])} net cash on the balance sheet" + (f", debt/equity {tr(F['de'], 2)}." if F["de"] is not None else ".")
+            tags.append("Net cash")
         else:
-            s += f"; net borç {B(F['nd'])}" + (f", yaklaşık {tr(F['ndocf'], 1)} yıllık faaliyet nakdine eşit" if F["ndocf"] is not None else "") \
-                 + (f", borç/öz sermaye {tr(F['de'], 2)}." if F["de"] is not None else ".")
+            s += f"; net debt {B(F['nd'])}" + (f", about {tr(F['ndocf'], 1)} years of operating cash flow" if F["ndocf"] is not None else "") \
+                 + (f", debt/equity {tr(F['de'], 2)}." if F["de"] is not None else ".")
         if F["ndocf"] and F["ndocf"] > 3:
-            tags.append("Yüksek kaldıraç")
+            tags.append("High leverage")
         if F["ni"] is not None and F["ni"] < 0:
-            tags.append("Zarar")
+            tags.append("Loss-making")
         S.append(s)
     else:
         for k in FIN_KEYS:
             r[k] = None
-        S.append("Yıllık finansal tablo bulunamadı (yeni listelenmiş olabilir; ilk 10-K/20-F bekleniyor).")
+        S.append("No annual financial statements found (may be recently listed; first 10-K/20-F pending).")
     if p["n"] < 252:
-        S.append(f"Yalnızca {p['n']} işlem günlük fiyat geçmişi var ({p['start']} sonrası); Sharpe, OOS ve permütasyon sonuçları güvenilir değil.")
-        tags.append("Kısa geçmiş")
+        S.append(f"Only {p['n']} trading days of price history (since {p['start']}); Sharpe, OOS and permutation results are not reliable.")
+        tags.append("Short history")
         if p["n"] < 60:
             for k in ["s", "sIS", "sOOS", "p", "pO", "r1", "cagr", "beta"]:
                 r[k] = None
         r["short"] = True
     else:
         d = p["sOOS"] - p["sIS"]
-        trend = "yükseldi" if d > 0.25 else ("düştü" if d < -0.25 else "benzer kaldı")
-        S.append(f"Sharpe {tr(p['s'], 2)} (permütasyon p={tr(p['p'], 3)}{', %5 düzeyinde anlamlı' if p['p'] < 0.05 else ''}); "
-                 f"OOS döneminde Sharpe {tr(p['sOOS'], 2)}, IS'teki {tr(p['sIS'], 2)} seviyesine göre {trend}. En büyük düşüş {P(p['mdd'])}.")
+        trend = "improved from" if d > 0.25 else ("fell from" if d < -0.25 else "similar to")
+        S.append(f"Sharpe {tr(p['s'], 2)} (permutation p={tr(p['p'], 3)}{', significant at 5%' if p['p'] < 0.05 else ''}); "
+                 f"OOS Sharpe {tr(p['sOOS'], 2)}, {trend} {tr(p['sIS'], 2)} in-sample. Max drawdown {P(p['mdd'])}.")
         if p["p"] < 0.05:
-            tags.append("p<0,05")
+            tags.append("p<0.05")
         if d < -0.5:
-            tags.append("OOS bozulma")
+            tags.append("OOS decay")
         r["short"] = False
     if p.get("ytd") is not None:
-        S.append(("Yılbaşından bu yana" if p["start"] < f"{year}-01-01" else "Halka arzdan bu yana") + f" getiri {P(p['ytd'], True)}.")
+        S.append(("Year-to-date" if p["start"] < f"{year}-01-01" else "Since IPO") + f" return {P(p['ytd'], True)}.")
     if iv:
         e = dt.date.fromisoformat(ivexp) if ivexp else None
-        ivs = (f"{tdate(e)} vadeli" if e else "Yakın vadeli") + f" ATM opsiyonlar %{tr(iv * 100, 1)} yıllık oynaklık fiyatlıyor; son 21 günde gerçekleşen %{tr(p['rv'] * 100, 1)}"
+        ivs = (f"{tdate(e)} ATM options" if e else "Near-term ATM options") + f" price {tr(iv * 100, 1)}% annualized volatility; realized over the last 21 days: {tr(p['rv'] * 100, 1)}%"
         q = r["ivrv"]
-        ivs += (", piyasa sakinleşme bekliyor." if q and q < 0.7 else
-                (", yani opsiyonlar son haftalara göre daha fazla hareket fiyatlıyor." if q and q > 1.3 else "."))
+        ivs += (", so the market expects things to calm down." if q and q < 0.7 else
+                (", so options price more movement than recent weeks." if q and q > 1.3 else "."))
         S.append(ivs)
         if iv >= 0.65:
-            tags.append("Yüksek IV")
+            tags.append("High IV")
     r["sum"] = " ".join(S)
     r["tags"] = tags
     return r
@@ -461,13 +461,13 @@ def main():
         top = nasdaq_top50()
         log(f"Nasdaq listesi alındı: {[x['t'] for x in top[:10]]} ...")
         n50 = [(x["t"], UV.N50_NAMES.get(x["t"]) or clean_name(x["name"]),
-                UV.N50_SECTOR.get(x["t"]) or UV.SECTOR_TR.get(x["sector"], x["sector"] or "Diğer"),
+                UV.N50_SECTOR.get(x["t"]) or (x["sector"] or "Other"),
                 x["mcap"]) for x in top]  # mcap: milyar $
         list_src = "nasdaq"
     except Exception as e:
         log(f"Nasdaq listesi alınamadı ({e}); son bilinen liste kullanılıyor.")
         tick = [r["t"] for r in prev["rows"]["n50"]] or UV.N50_FALLBACK
-        n50 = [(t, UV.N50_NAMES.get(t, t), UV.N50_SECTOR.get(t, "Diğer"), None) for t in tick]
+        n50 = [(t, UV.N50_NAMES.get(t, t), UV.N50_SECTOR.get(t, "Other"), None) for t in tick]
         list_src = "fallback"
     ai = [(t, UV.AI_NAMES[t], UV.AI_CAT[t], None) for t in UV.AI_NAMES]
 

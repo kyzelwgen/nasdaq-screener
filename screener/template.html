@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -103,56 +103,55 @@ footer{font-size:13px;color:var(--mute)}
 <body>
 <header class="band">
 <div class="wrap">
-<div class="tabs uni" role="group" aria-label="Evren" id="uni"><button type="button" data-u="n50">Nasdaq en büyük 50</button><button type="button" data-u="ai">Yapay zeka şirketleri (40)</button></div>
+<div class="tabs uni" role="group" aria-label="Universe" id="uni"><button type="button" data-u="n50">Nasdaq top 50</button><button type="button" data-u="ai">AI companies (40)</button></div>
 <h1 id="h1"></h1>
 <p class="lede" id="lede"></p>
 <div class="figs" id="figs"></div>
 <div class="grid">
 <section class="panel">
-<h2>Örneklem içi ve dışı Sharpe: kim tutarlı kaldı?</h2>
-<p class="note">Her nokta bir hisse. Yatay eksen ilk %70, dikey eksen son %30 (5 yıllık geçmişte __IS_RANGE__ ve __OOS_RANGE__). Kesikli çizginin üstündekiler OOS'ta iyileşti. Kırmızı: 5 yıllık permütasyon p &lt; 0,05.</p>
-<div class="fig" id="sc"><svg role="img" aria-label="IS ve OOS Sharpe dağılım grafiği"></svg></div>
+<h2>In-sample vs out-of-sample Sharpe: who stayed consistent?</h2>
+<p class="note">Each dot is a stock. Horizontal axis: first 70% of history; vertical axis: last 30% (over 5 years, __IS_RANGE__ and __OOS_RANGE__). Dots above the dashed line improved out of sample. Red: 5-year permutation p &lt; 0.05.</p>
+<div class="fig" id="sc"><svg role="img" aria-label="IS vs OOS Sharpe scatter plot"></svg></div>
 </section>
 <section class="panel">
-<h2>Opsiyon piyasası ne fiyatlıyor?</h2>
-<p class="note">Yaklaşık 6 hafta vadeli ATM implied volatility, en yüksek ve en düşük 10. Kırmızı çizgi: son 21 günde gerçekleşen oynaklık.</p>
+<h2>What is the options market pricing?</h2>
+<p class="note">ATM implied volatility, roughly 6 weeks to expiry: top and bottom 10. Red line: realized volatility over the last 21 days.</p>
 <ul class="ivl" id="ivl"></ul>
 </section>
 </div>
 </div>
 </header>
-
 <main class="band" style="padding-top:0">
 <div class="wrap">
 <h2>Screener</h2>
-<p class="note">Başlığa tıklayarak sıralayın, satıra tıklayarak Türkçe özeti açın. Finansallar son tamamlanan mali yıl, milyar $.</p>
+<p class="note">Click a column header to sort, click a row to open the summary. Financials are for the last completed fiscal year, in $ billions.</p>
 <div class="ctl">
-<input type="search" id="q" placeholder="Hisse veya şirket ara" aria-label="Ara">
-<select id="sec" aria-label="Sektör"><option value="">Tüm sektörler</option></select>
-<div class="tabs" role="group" aria-label="Görünüm" id="views"></div>
+<input type="search" id="q" placeholder="Search ticker or company" aria-label="Search">
+<select id="sec" aria-label="Sector"><option value="">All sectors</option></select>
+<div class="tabs" role="group" aria-label="View" id="views"></div>
 <div class="chk">
-<label><input type="checkbox" id="fSig"> p &lt; 0,05</label>
+<label><input type="checkbox" id="fSig"> p &lt; 0.05</label>
 <label><input type="checkbox" id="fOos"> OOS Sharpe &gt; 0</label>
-<label><input type="checkbox" id="fCash"> Net nakit</label>
-<label><input type="checkbox" id="fProf"> Kârlı</label>
-<label><input type="checkbox" id="fLong"> Kısa geçmişi gizle</label>
+<label><input type="checkbox" id="fCash"> Net cash</label>
+<label><input type="checkbox" id="fProf"> Profitable</label>
+<label><input type="checkbox" id="fLong"> Hide short history</label>
 </div>
 <span class="count" id="cnt"></span>
 </div>
 <div class="scroll"><table id="tb"><thead></thead><tbody></tbody></table></div>
 
 <section style="margin-top:40px">
-<h2>Yöntem ve kaynaklar</h2>
+<h2>Methodology and sources</h2>
 <div class="meth">
-<div><h3>Sharpe oranı</h3><p>Yahoo Finance düzeltilmiş (temettü ve bölünme) günlük kapanışlardan 5 yıllık (__FULL_RANGE__) günlük getiri. Risksiz faiz: 13 haftalık ABD Hazine bonosu (^IRX) günlük karşılığı. <code>Sharpe = ort(r − rf) / std(r − rf) × √252</code>.</p></div>
-<div><h3>OOS Sharpe</h3><p>Seri kronolojik olarak bölündü: ilk %70 örneklem içi (IS), son %30 örneklem dışı (OOS, yaklaşık __CUT__ sonrası). Model kurulmadığı için OOS Sharpe, "geçmiş performans sonraki dönemde sürdü mü?" sorusunun yanıtıdır. Yeni listelenen hisselerde bölme kendi geçmişlerine göre yapıldı.</p></div>
-<div><h3>Permütasyon p-değeri</h3><p>İşaret çevirme (sign-flip) permütasyon testi, 5.000 tekrar. H0: günlük fazla getiri sıfır etrafında simetrik dağılıyor, yani ortalaması sıfır. Her tekrarda getirilerin işaretleri rastgele çevrildi; p = (gözlenene eşit ya da büyük ortalama sayısı + 1) / 5.001, tek yönlü. Çok sayıda hisse birlikte test edildiği için Bonferroni eşiği 0,05 / hisse sayısıdır (Nasdaq 50 için yaklaşık 0,001). "OOS p" aynı testin yalnızca OOS dönemine uygulanmasıdır.</p></div>
-<div><h3>Implied volatility (IV)</h3><p>Yahoo Finance opsiyon zinciri, her gün 42 güne en yakın vade (25–60 gün arası). Fiyata en yakın iki kullanım fiyatındaki call ve put IV'lerinin ortalaması. Gerçekleşen oynaklık (RV): son 21 işlem günü getirilerinin yıllıklandırılmış standart sapması.</p></div>
-<div><h3>Kârlılık, nakit akışı, borç</h3><p>Yahoo Finance yıllık finansal tabloları (son tamamlanan mali yıl; mali yıl sonları şirkete göre değişiyor). Serbest nakit akışı = faaliyet nakit akışı − yatırım harcaması. Net borç = kısa + uzun vadeli finansal borç − (nakit + kısa vadeli yatırım); kira yükümlülükleri dahil değil. Negatif öz sermayede borç/öz sermaye ve ROE gösterilmiyor.</p></div>
-<div><h3>Yapay zeka evreni</h3><p>ABD borsalarında (Nasdaq ve NYSE) işlem gören, gelirinin ya da değerlemesinin belirleyici kısmı yapay zekaya bağlı 40 şirket, altı katmanda: çip tasarımı ve bellek (NVDA, AMD, AVGO, MRVL, TSM, ARM, MU, SKHY, INTC, QCOM, ALAB, CRDO), çip ekipmanı (ASML, AMAT, LRCX, KLAC), sunucu, ağ ve veri merkezi altyapısı (SMCI, DELL, ANET, VRT, CLS), GPU bulutu (CRWV, NBIS, ORCL), model geliştiren hiper ölçekliler ve laboratuvarlar (MSFT, GOOGL, AMZN, META, ANT) ve yapay zeka yazılımı (PLTR, SNOW, NOW, CRM, AI, SOUN, PATH, BBAI, TEM, APP, DDOG). Halka açık olmayan OpenAI ve xAI dahil değil; seçim benim yargım. YTD getiri önceki yılın son kapanışına göre; bu yıl listelenenlerde halka arzdan bu yana.</p></div>
-<div><h3>Sınırlar</h3><p>Liste, __ASOF_LONG__ tarihinde Nasdaq'ta işlem gören şirketlerin piyasa değerine göre ilk 50'si; aynı şirketin ek hisse sınıfları (GOOG, GOOGM, GOOGN, METAM) çıkarıldı. Yeni listelenen şirketlerde risk metrikleri kısa geçmişe dayanıyor ve finansalları henüz olmayabilir. Sektörler elle sınıflandırıldı; listeye yeni giren şirketlerde Nasdaq'ın sektörü kullanılıyor. Bir hissenin verisi çekilemezse önceki günün değeri gösterilir. Bu sayfa yatırım tavsiyesi değildir.</p></div>
+<div><h3>Sharpe ratio</h3><p>Daily returns from Yahoo Finance adjusted closes (dividends and splits) over 5 years (__FULL_RANGE__). Risk-free rate: 13-week US Treasury bill (^IRX), converted to daily. <code>Sharpe = mean(r − rf) / std(r − rf) × √252</code>.</p></div>
+<div><h3>OOS Sharpe</h3><p>Each series is split chronologically: first 70% in-sample (IS), last 30% out-of-sample (OOS, roughly after __CUT__). No model is fitted, so OOS Sharpe answers the question "did past performance carry over into the next period?". Recently listed stocks are split on their own history.</p></div>
+<div><h3>Permutation p-value</h3><p>Sign-flip permutation test, 5,000 repetitions. H0: daily excess returns are symmetric around zero, i.e. their mean is zero. In each repetition the signs of the returns are flipped at random; p = (number of means ≥ observed + 1) / 5,001, one-sided. Because many stocks are tested together, the Bonferroni threshold is 0.05 / number of stocks (about 0.001 for the Nasdaq 50). "OOS p" is the same test applied to the OOS period only.</p></div>
+<div><h3>Implied volatility (IV)</h3><p>Yahoo Finance option chain, using the expiry closest to 42 days (between 25 and 60 days). Average of call and put IVs at the two strikes closest to the current price. Realized volatility (RV): annualized standard deviation of the last 21 daily returns.</p></div>
+<div><h3>Profitability, cash flow, debt</h3><p>Yahoo Finance annual financial statements (last completed fiscal year; fiscal year ends vary by company). Free cash flow = operating cash flow − capital expenditure. Net debt = short- plus long-term financial debt − (cash + short-term investments); lease liabilities excluded. Debt/equity and ROE are not shown when equity is negative.</p></div>
+<div><h3>AI universe</h3><p>40 companies listed on US exchanges (Nasdaq and NYSE) whose revenue or valuation depends materially on AI, in six layers: chip design and memory (NVDA, AMD, AVGO, MRVL, TSM, ARM, MU, SKHY, INTC, QCOM, ALAB, CRDO), chip equipment (ASML, AMAT, LRCX, KLAC), servers, networking and data center infrastructure (SMCI, DELL, ANET, VRT, CLS), GPU cloud (CRWV, NBIS, ORCL), hyperscalers and labs building models (MSFT, GOOGL, AMZN, META, ANT) and AI software (PLTR, SNOW, NOW, CRM, AI, SOUN, PATH, BBAI, TEM, APP, DDOG). Private companies such as OpenAI and xAI are not included; the selection is a judgment call. YTD return is measured from the prior year's last close; for stocks listed this year, since IPO.</p></div>
+<div><h3>Limitations</h3><p>The list is the top 50 Nasdaq-listed companies by market cap as of __ASOF_LONG__; additional share classes of the same company (GOOG, GOOGM, GOOGN, METAM) are excluded. For recently listed companies, risk metrics rest on a short history and financials may not exist yet. Sectors are assigned by hand; for new entrants the Nasdaq sector is used. If a stock's data can't be fetched, the previous day's values are shown. This page is not investment advice.</p></div>
 </div>
-<footer><p>Kaynaklar: <a href="https://www.nasdaq.com/market-activity/stocks/screener">Nasdaq hisse tarayıcı</a> (liste ve piyasa değeri), <a href="https://finance.yahoo.com">Yahoo Finance</a> (fiyat, opsiyon zinciri ve finansallar). Veriler __ASOF_LONG__ gün içi, gecikmeli; her iş günü GitHub Actions ile otomatik güncellenir. <a href="https://github.com/kyzelwgen/nasdaq-screener">Kaynak kod</a>.</p></footer>
+<footer><p>Sources: <a href="https://www.nasdaq.com/market-activity/stocks/screener">Nasdaq stock screener</a> (list and market cap), <a href="https://finance.yahoo.com">Yahoo Finance</a> (prices, option chains and financials). Data as of __ASOF_LONG__, intraday, delayed; updated automatically every weekday by GitHub Actions. <a href="https://github.com/kyzelwgen/nasdaq-screener">Source code</a>.</p></footer>
 </section>
 </div>
 </main>
@@ -161,22 +160,22 @@ footer{font-size:13px;color:var(--mute)}
 {
 const ALL=__DATA__;
 const AM=__META__;
-let U=location.hash==='#yapay-zeka'?'ai':'n50';
+let U=/^#(ai|yapay-zeka)$/.test(location.hash)?'ai':'n50';
 let D=ALL[U],M=AM[U];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const nf=(x,d)=>x==null||!isFinite(x)?'–':x.toLocaleString('tr-TR',{minimumFractionDigits:d,maximumFractionDigits:d});
-const pc=(x,d=1)=>x==null||!isFinite(x)?'–':(x<0?'−':'')+'%'+nf(Math.abs(x*100),d);
+const nf=(x,d)=>x==null||!isFinite(x)?'–':x.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const pc=(x,d=1)=>x==null||!isFinite(x)?'–':(x<0?'−':'')+nf(Math.abs(x*100),d)+'%';
 const bn=m=>m==null?'–':(m<0?'−':'')+nf(Math.abs(m)/1000,1);
 const cls=x=>x!=null&&x<0?' class="neg"':'';
 
-const TT={n50:"Nasdaq'ın en büyük 50 şirketi: risk, getiri ve bilanço tek tabloda",ai:"Yapay zeka şirketleri: 40 hisse, aynı metrikler, yılbaşından bu yana getiriyle"};
+const TT={n50:"Nasdaq's 50 largest companies: risk, return and balance sheet in one table",ai:"AI companies: 40 stocks, same metrics, plus year-to-date return"};
 const drawHead=()=>{
  document.getElementById('h1').textContent=TT[U];
  document.querySelectorAll('#uni button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.u===U));
  const y=D.filter(d=>d.ytd!=null).sort((a,b)=>b.ytd-a.ytd);const medY=y[Math.floor(y.length/2)].ytd;
  const sigL=D.filter(d=>!d.short&&d.p<0.05).sort((a,b)=>a.p-b.p).map(d=>d.t).slice(0,5).join(', ');
- document.getElementById('lede').innerHTML=`5 yıllık (ya da halka arzdan beri) günlük getirisi yeterli olan <b>${M.n_full} hisseden ${M.n_sig} tanesi</b> permütasyon testinde %5 düzeyinde anlamlı pozitif fazla getiri gösteriyor (en güçlüleri ${esc(sigL)}); ${M.n_full} test birlikte düşünüldüğünde (Bonferroni) <b>${M.n_bonf?M.n_bonf+' tanesi anlamlı kalıyor':'hiçbiri anlamlı kalmıyor'}</b>. Yılbaşından bu yana en iyisi ${esc(y[0].t)} (${pc(y[0].ytd,0)}), en kötüsü ${esc(y[y.length-1].t)} (${pc(y[y.length-1].ytd,0)}).`;
- const figs=[[pc(medY,0),'Medyan YTD getiri'],[nf(M.med_s,2),'Medyan Sharpe'],[M.n_sig+' / '+M.n_full,'Perm. p < 0,05',1],[String(M.n_bonf),'Bonferroni sonrası anlamlı',1],[M.n_decay+' / '+M.n_full,'OOS Sharpe IS\'ten düşük'],[pc(M.med_iv,0),'Medyan ATM IV'],[M.n_netcash+' / '+M.n_fin,'Net nakit pozisyonunda']];
+ document.getElementById('lede').innerHTML=`Of the <b>${M.n_full} stocks</b> with enough daily history (5 years, or since IPO), <b>${M.n_sig}</b> show significant positive excess returns at the 5% level in the permutation test (strongest: ${esc(sigL)}); once all ${M.n_full} tests are considered together (Bonferroni), <b>${M.n_bonf?M.n_bonf+' remain significant':'none remain significant'}</b>. Year to date, the best is ${esc(y[0].t)} (${pc(y[0].ytd,0)}) and the worst is ${esc(y[y.length-1].t)} (${pc(y[y.length-1].ytd,0)}).`;
+ const figs=[[pc(medY,0),'Median YTD return'],[nf(M.med_s,2),'Median Sharpe'],[M.n_sig+' / '+M.n_full,'Perm. p < 0.05',1],[String(M.n_bonf),'Significant after Bonferroni',1],[M.n_decay+' / '+M.n_full,'OOS Sharpe below IS'],[pc(M.med_iv,0),'Median ATM IV'],[M.n_netcash+' / '+M.n_fin,'In net cash position']];
  document.getElementById('figs').innerHTML=figs.map(f=>`<div${f[2]?' class="hot"':''}><b>${esc(f[0])}</b><span>${esc(f[1])}</span></div>`).join('');
 };
 const sc=document.querySelector('#sc svg');
@@ -198,67 +197,67 @@ const roSc=new ResizeObserver(drawSc);roSc.observe(sc);
 
 const mx=1.8;
 const ivRow=d=>`<li class="${d.iv>=0.65?'hi':''}"><b>${esc(d.t)}</b><span class="bar"><i style="width:${Math.min(100,d.iv/mx*100)}%"></i><u style="left:${Math.min(99,d.rv/mx*100)}%"></u></span><em>${pc(d.iv,0)}</em></li>`;
-const drawIv=()=>{const ivs=[...D].filter(d=>d.iv!=null).sort((a,b)=>b.iv-a.iv);document.getElementById('ivl').innerHTML=ivs.slice(0,10).map(ivRow).join('')+`<li><span class="gap">… ${ivs.length-20} hisse arada …</span></li>`+ivs.slice(-10).map(ivRow).join('');};
+const drawIv=()=>{const ivs=[...D].filter(d=>d.iv!=null).sort((a,b)=>b.iv-a.iv);document.getElementById('ivl').innerHTML=ivs.slice(0,10).map(ivRow).join('')+`<li><span class="gap">… ${ivs.length-20} stocks in between …</span></li>`+ivs.slice(-10).map(ivRow).join('');};
 const C={
- mcap:['Piy. değ. (Mr $)',d=>d.mcap,v=>nf(v,0)],
+ mcap:['Mkt cap ($B)',d=>d.mcap,v=>nf(v,0)],
  ytd:['YTD',d=>d.ytd,v=>`<span${cls(v)}>${pc(v,0)}</span>`],
- r1:['1Y getiri',d=>d.r1,v=>`<span${cls(v)}>${pc(v,0)}</span>`],
+ r1:['1Y return',d=>d.r1,v=>`<span${cls(v)}>${pc(v,0)}</span>`],
  s:['Sharpe 5Y',d=>d.s,v=>`<span class="sb${v<0?' n':''}" style="width:${Math.min(40,Math.abs(v)*18)}px"></span>${nf(v,2)}`],
  sIS:['IS Sharpe',d=>d.sIS,v=>`<span${cls(v)}>${nf(v,2)}</span>`],
  sOOS:['OOS Sharpe',d=>d.sOOS,v=>`<span${cls(v)}>${nf(v,2)}</span>`],
  p:['Perm. p',d=>d.p,v=>`<span class="${v<0.05?'sig':''}">${nf(v,3)}</span>`],
  pO:['OOS p',d=>d.pO,v=>`<span class="${v<0.05?'sig':''}">${nf(v,3)}</span>`],
  iv:['ATM IV',d=>d.iv,v=>pc(v,1)],
- rv:['RV 21g',d=>d.rv,v=>pc(v,0)],
+ rv:['RV 21d',d=>d.rv,v=>pc(v,0)],
  vol:['Vol 5Y',d=>d.vol,v=>pc(v,0)],
  ivrv:['IV / RV',d=>d.ivrv,v=>nf(v,2)],
- mdd:['Maks. düşüş',d=>d.mdd,v=>`<span class="neg">${pc(v,0)}</span>`],
+ mdd:['Max drawdown',d=>d.mdd,v=>`<span class="neg">${pc(v,0)}</span>`],
  beta:['Beta (QQQ)',d=>d.beta,v=>nf(v,2)],
- rev:['Gelir',d=>d.rev,v=>bn(v)],
- revG:['Gelir büy.',d=>d.revG,v=>`<span${cls(v)}>${pc(v,1)}</span>`],
- gm:['Brüt marj',d=>d.gm,v=>pc(v,1)],
- om:['Faal. marjı',d=>d.om,v=>`<span${cls(v)}>${pc(v,1)}</span>`],
- nm:['Net marj',d=>d.nm,v=>`<span${cls(v)}>${pc(v,1)}</span>`],
+ rev:['Revenue',d=>d.rev,v=>bn(v)],
+ revG:['Rev. growth',d=>d.revG,v=>`<span${cls(v)}>${pc(v,1)}</span>`],
+ gm:['Gross margin',d=>d.gm,v=>pc(v,1)],
+ om:['Op. margin',d=>d.om,v=>`<span${cls(v)}>${pc(v,1)}</span>`],
+ nm:['Net margin',d=>d.nm,v=>`<span${cls(v)}>${pc(v,1)}</span>`],
  roe:['ROE',d=>d.roe,v=>`<span${cls(v)}>${pc(v,0)}</span>`],
- ocf:['Faal. nakit',d=>d.ocf,v=>bn(v)],
- fcf:['Serbest NA',d=>d.fcf,v=>`<span${cls(v)}>${bn(v)}</span>`],
- fcfm:['SNA marjı',d=>d.fcfm,v=>`<span${cls(v)}>${pc(v,1)}</span>`],
- fcfy:['SNA getirisi',d=>d.fcf==null?null:d.fcf/1000/d.mcap,v=>pc(v,1)],
- cash:['Nakit',d=>d.cash,v=>bn(v)],
- debt:['Borç',d=>d.debt,v=>bn(v)],
- nd:['Net borç',d=>d.nd,v=>v<0?`<span style="color:var(--pos)">${bn(v)}</span>`:bn(v)],
- de:['Borç / ÖS',d=>d.de,v=>nf(v,2)],
- cov:['Faiz karş.',d=>d.cov,v=>nf(v,0)+'×']
+ ocf:['Op. cash flow',d=>d.ocf,v=>bn(v)],
+ fcf:['FCF',d=>d.fcf,v=>`<span${cls(v)}>${bn(v)}</span>`],
+ fcfm:['FCF margin',d=>d.fcfm,v=>`<span${cls(v)}>${pc(v,1)}</span>`],
+ fcfy:['FCF yield',d=>d.fcf==null?null:d.fcf/1000/d.mcap,v=>pc(v,1)],
+ cash:['Cash',d=>d.cash,v=>bn(v)],
+ debt:['Debt',d=>d.debt,v=>bn(v)],
+ nd:['Net debt',d=>d.nd,v=>v<0?`<span style="color:var(--pos)">${bn(v)}</span>`:bn(v)],
+ de:['Debt / equity',d=>d.de,v=>nf(v,2)],
+ cov:['Interest cov.',d=>d.cov,v=>nf(v,0)+'×']
 };
 const V={
- 'Özet':['mcap','ytd','s','sOOS','p','iv','nm','fcfm','nd','de'],
- 'Risk & getiri':['mcap','ytd','r1','s','sIS','sOOS','p','pO','mdd','beta','vol'],
- 'Oynaklık':['mcap','iv','rv','ivrv','vol','beta','mdd'],
- 'Kârlılık':['mcap','rev','revG','gm','om','nm','roe'],
- 'Nakit & borç':['mcap','ocf','fcf','fcfm','fcfy','cash','debt','nd','de','cov'],
- 'Tümü':Object.keys(C)
+ 'Summary':['mcap','ytd','s','sOOS','p','iv','nm','fcfm','nd','de'],
+ 'Risk & return':['mcap','ytd','r1','s','sIS','sOOS','p','pO','mdd','beta','vol'],
+ 'Volatility':['mcap','iv','rv','ivrv','vol','beta','mdd'],
+ 'Profitability':['mcap','rev','revG','gm','om','nm','roe'],
+ 'Cash & debt':['mcap','ocf','fcf','fcfm','fcfy','cash','debt','nd','de','cov'],
+ 'All':Object.keys(C)
 };
-const st={view:'Özet',sort:'mcap',dir:-1,open:new Set(),q:'',sec:''};
+const st={view:'Summary',sort:'mcap',dir:-1,open:new Set(),q:'',sec:''};
 try{const s=JSON.parse(localStorage.getItem('nq50')||'{}');if(s.view&&V[s.view])st.view=s.view;}catch(e){}
-const drawSec=()=>{const secs=[...new Set(D.map(d=>d.sec))].sort((a,b)=>a.localeCompare(b,'tr'));document.getElementById('sec').innerHTML='<option value="">'+(U==='ai'?'Tüm katmanlar':'Tüm sektörler')+'</option>'+secs.map(s=>`<option value="${esc(s)}">${esc(s)}</option>`).join('');};
+const drawSec=()=>{const secs=[...new Set(D.map(d=>d.sec))].sort((a,b)=>a.localeCompare(b,'en'));document.getElementById('sec').innerHTML='<option value="">'+(U==='ai'?'All layers':'All sectors')+'</option>'+secs.map(s=>`<option value="${esc(s)}">${esc(s)}</option>`).join('');};
 const vw=document.getElementById('views');
 const drawTabs=()=>{vw.innerHTML=Object.keys(V).map(k=>`<button type="button" data-v="${esc(k)}" aria-pressed="${k===st.view}">${esc(k)}</button>`).join('');};
-const spark=d=>{const a=d.spark,w=300,h=70,mn=Math.min(...a),mxv=Math.max(...a);const p=a.map((v,i)=>`${(i/(a.length-1||1)*w).toFixed(1)},${(h-4-(v-mn)/(mxv-mn||1)*(h-8)).toFixed(1)}`).join(' ');return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-label="Fiyat geçmişi"><polyline points="${p}" fill="none" stroke="var(--acc)" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`;};
+const spark=d=>{const a=d.spark,w=300,h=70,mn=Math.min(...a),mxv=Math.max(...a);const p=a.map((v,i)=>`${(i/(a.length-1||1)*w).toFixed(1)},${(h-4-(v-mn)/(mxv-mn||1)*(h-8)).toFixed(1)}`).join(' ');return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-label="Price history"><polyline points="${p}" fill="none" stroke="var(--acc)" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`;};
 const detail=d=>{
- const kv=[['Fiyat',nf(d.price,2)+' $'],['52h aralık',nf(d.lo,0)+'–'+nf(d.hi,0)+' $'],['Veri başlangıcı',d.start],['İşlem günü',nf(d.n,0)],['OOS başlangıcı',d.cut],['Yıllık bileşik getiri',d.n<252?'–':pc(d.cagr,1)],['Mali yıl sonu',d.fy||'–'],['Öz sermaye',d.eq==null?'–':bn(d.eq)+' Mr $'],['Net borç / FNA',d.ndocf==null?'–':nf(d.ndocf,2)]];
- return `<div class="det"><div>${d.tags.map(t=>`<span class="tag${/p<|Net nakit/.test(t)?' a':''}">${esc(t)}</span>`).join('')}<p>${esc(d.sum)}</p></div><div><div class="kv">${kv.map(k=>`<div><span>${esc(k[0])}</span><b>${esc(k[1])}</b></div>`).join('')}</div><div class="spark">${spark(d)}</div><p class="note">Fiyat, ${esc(d.start)} – __ASOF__, çeyreklik kapanışlar</p></div></div>`;};
+ const kv=[['Price',nf(d.price,2)+' $'],['52w range',nf(d.lo,0)+'–'+nf(d.hi,0)+' $'],['Data start',d.start],['Trading days',nf(d.n,0)],['OOS start',d.cut],['CAGR',d.n<252?'–':pc(d.cagr,1)],['Fiscal year end',d.fy||'–'],['Equity',d.eq==null?'–':bn(d.eq)+' $B'],['Net debt / OCF',d.ndocf==null?'–':nf(d.ndocf,2)]];
+ return `<div class="det"><div>${d.tags.map(t=>`<span class="tag${/p<|Net cash/.test(t)?' a':''}">${esc(t)}</span>`).join('')}<p>${esc(d.sum)}</p></div><div><div class="kv">${kv.map(k=>`<div><span>${esc(k[0])}</span><b>${esc(k[1])}</b></div>`).join('')}</div><div class="spark">${spark(d)}</div><p class="note">Price, ${esc(d.start)} – __ASOF__, quarterly closes</p></div></div>`;};
 const tb=document.getElementById('tb');
 const fSig=document.getElementById('fSig'),fOos=document.getElementById('fOos'),fCash=document.getElementById('fCash'),fProf=document.getElementById('fProf'),fLong=document.getElementById('fLong');
-const cell=(k,d)=>{if(k==='de'&&d.eq!=null&&d.eq<0)return '<td><span class="neg">neg. ÖS</span></td>';const v=C[k][1](d);return v==null||!isFinite(v)?'<td class="na">–</td>':`<td>${C[k][2](v,d)}</td>`;};
+const cell=(k,d)=>{if(k==='de'&&d.eq!=null&&d.eq<0)return '<td><span class="neg">neg. equity</span></td>';const v=C[k][1](d);return v==null||!isFinite(v)?'<td class="na">–</td>':`<td>${C[k][2](v,d)}</td>`;};
 const draw=()=>{
  const cols=V[st.view];
- const q=st.q.trim().toLocaleLowerCase('tr');
- let rows=D.filter(d=>(!q||d.t.toLowerCase().includes(q)||d.name.toLocaleLowerCase('tr').includes(q))&&(!st.sec||d.sec===st.sec)&&(!fSig.checked||(d.p!=null&&d.p<0.05&&!d.short))&&(!fOos.checked||(d.sOOS!=null&&d.sOOS>0&&!d.short))&&(!fCash.checked||(d.nd!=null&&d.nd<0))&&(!fProf.checked||(d.ni!=null&&d.ni>0))&&(!fLong.checked||!d.short));
+ const q=st.q.trim().toLocaleLowerCase('en');
+ let rows=D.filter(d=>(!q||d.t.toLowerCase().includes(q)||d.name.toLocaleLowerCase('en').includes(q))&&(!st.sec||d.sec===st.sec)&&(!fSig.checked||(d.p!=null&&d.p<0.05&&!d.short))&&(!fOos.checked||(d.sOOS!=null&&d.sOOS>0&&!d.short))&&(!fCash.checked||(d.nd!=null&&d.nd<0))&&(!fProf.checked||(d.ni!=null&&d.ni>0))&&(!fLong.checked||!d.short));
  const g=C[st.sort][1];
  rows.sort((a,b)=>{const x=g(a),y=g(b);const xn=x==null||!isFinite(x),yn=y==null||!isFinite(y);if(xn&&yn)return 0;if(xn)return 1;if(yn)return -1;return (x-y)*st.dir;});
- tb.tHead.innerHTML=`<tr><th class="l">Hisse</th><th class="l">${U==='ai'?'Katman':'Sektör'}</th>${cols.map(k=>`<th tabindex="0" data-k="${k}"${st.sort===k?` aria-sort="${st.dir<0?'descending':'ascending'}"`:''}>${esc(C[k][0])}</th>`).join('')}</tr>`;
- tb.tBodies[0].innerHTML=rows.map(d=>`<tr class="r" tabindex="0" data-t="${esc(d.t)}" aria-expanded="${st.open.has(d.t)}"><td class="tk"><b>${esc(d.t)}</b><small>${esc(d.name)}</small></td><td class="l">${esc(d.sec)}</td>${cols.map(k=>cell(k,d)).join('')}</tr>`+(st.open.has(d.t)?`<tr class="d"><td colspan="${cols.length+2}">${detail(d)}</td></tr>`:'')).join('')||`<tr><td colspan="${cols.length+2}" class="l" style="padding:24px">Bu filtrelerle eşleşen hisse yok.</td></tr>`;
- document.getElementById('cnt').textContent=`${rows.length} / ${D.length} hisse`;
+ tb.tHead.innerHTML=`<tr><th class="l">Stock</th><th class="l">${U==='ai'?'Layer':'Sector'}</th>${cols.map(k=>`<th tabindex="0" data-k="${k}"${st.sort===k?` aria-sort="${st.dir<0?'descending':'ascending'}"`:''}>${esc(C[k][0])}</th>`).join('')}</tr>`;
+ tb.tBodies[0].innerHTML=rows.map(d=>`<tr class="r" tabindex="0" data-t="${esc(d.t)}" aria-expanded="${st.open.has(d.t)}"><td class="tk"><b>${esc(d.t)}</b><small>${esc(d.name)}</small></td><td class="l">${esc(d.sec)}</td>${cols.map(k=>cell(k,d)).join('')}</tr>`+(st.open.has(d.t)?`<tr class="d"><td colspan="${cols.length+2}">${detail(d)}</td></tr>`:'')).join('')||`<tr><td colspan="${cols.length+2}" class="l" style="padding:24px">No stocks match these filters.</td></tr>`;
+ document.getElementById('cnt').textContent=`${rows.length} / ${D.length} stocks`;
  drawTabs();
  try{localStorage.setItem('nq50',JSON.stringify({view:st.view}));}catch(e){}
 };
@@ -270,9 +269,9 @@ const sortBy=k=>{if(st.sort===k)st.dir*=-1;else{st.sort=k;st.dir=['p','pO','de',
 const toggle=t=>{st.open.has(t)?st.open.delete(t):st.open.add(t);draw();};
 tb.addEventListener('click',e=>{const th=e.target.closest('th[data-k]');if(th){sortBy(th.dataset.k);return;}const tr=e.target.closest('tr.r');if(tr)toggle(tr.dataset.t);});
 tb.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const th=e.target.closest('th[data-k]');if(th){e.preventDefault();sortBy(th.dataset.k);return;}const tr=e.target.closest('tr.r');if(tr){e.preventDefault();toggle(tr.dataset.t);}});
-const setU=u=>{U=u;D=ALL[U];M=AM[U];st.sec='';st.open.clear();if(!C[st.sort])st.sort='mcap';drawHead();drawSec();drawIv();drawSc();draw();try{history.replaceState(null,'',u==='ai'?'#yapay-zeka':'#nasdaq-50');}catch(e){}};
+const setU=u=>{U=u;D=ALL[U];M=AM[U];st.sec='';st.open.clear();if(!C[st.sort])st.sort='mcap';drawHead();drawSec();drawIv();drawSc();draw();try{history.replaceState(null,'',u==='ai'?'#ai':'#nasdaq-50');}catch(e){}};
 document.getElementById('uni').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.u!==U)setU(b.dataset.u);});
-window.addEventListener('hashchange',()=>{const u=location.hash==='#yapay-zeka'?'ai':'n50';if(u!==U)setU(u);});
+window.addEventListener('hashchange',()=>{const u=/^#(ai|yapay-zeka)$/.test(location.hash)?'ai':'n50';if(u!==U)setU(u);});
 drawHead();drawSec();drawIv();draw();
 }
 </script>

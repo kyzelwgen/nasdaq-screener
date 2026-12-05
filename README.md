@@ -1,44 +1,44 @@
-# Nasdaq 50 + Yapay Zeka Screener
+# Nasdaq 50 + AI Screener
 
-Nasdaq'ın piyasa değerine göre en büyük 50 şirketini ve 40 yapay zeka şirketini
-Sharpe oranı, OOS Sharpe, permütasyon p-değeri, implied volatility (IV), kârlılık,
-nakit akışı, borç ve YTD getiriyle özetleyen, Türkçe özetli bir sayfa.
+A page summarizing Nasdaq's 50 largest companies by market cap and 40 AI companies,
+with Sharpe ratio, OOS Sharpe, permutation p-value, implied volatility (IV),
+profitability, cash flow, debt and YTD return, plus a short summary for each stock.
 
-**Canlı sayfa:** https://kyzelwgen.github.io/nasdaq-screener/
+**Live page:** https://kyzelwgen.github.io/nasdaq-screener/
 
-## Nasıl güncelleniyor?
+## How it updates
 
-`.github/workflows/update.yml` hafta içi her gün 20:30 UTC'de (Türkiye saatiyle 23:30) çalışır:
+`.github/workflows/update.yml` runs every weekday at 20:30 UTC:
 
-1. `screener/update.py` Nasdaq'tan güncel ilk 50 listesini, Yahoo Finance'ten (yfinance)
-   5 yıllık günlük fiyatları, opsiyon zincirini ve yıllık finansalları çeker.
-2. Metrikleri hesaplar ve `docs/index.html` + `docs/data.json` dosyalarını yazar.
-3. Değişiklikleri depoya kaydeder ve GitHub Pages'e yayınlar.
+1. `screener/update.py` fetches the current top-50 list from Nasdaq, and 5 years of daily
+   prices, option chains and annual financials from Yahoo Finance (yfinance).
+2. It computes the metrics and writes `docs/index.html` and `docs/data.json`.
+3. It commits the result and deploys it to GitHub Pages.
 
-Elle çalıştırmak için: **Actions → Screener'ı güncelle → Run workflow**.
+To run it by hand: **Actions → Update screener → Run workflow**.
 
-Bir hissenin verisi çekilemezse önceki günün değeri kullanılır (`docs/data.json`).
+If a stock's data can't be fetched, the previous run's values are used (`docs/data.json`).
 
-## Dosyalar
+## Files
 
-- `screener/update.py`: veri çekme, metrik hesaplama, sayfa üretimi
-- `screener/universe.py`: isim/sektör eşlemeleri ve yapay zeka evreni (40 şirket)
-- `screener/template.html`: sayfa şablonu
+- `screener/update.py`: data fetching, metrics, page generation
+- `screener/universe.py`: names, sectors and the AI universe (40 companies)
+- `screener/template.html`: page template
 
-## Yöntem (kısa)
+## Method (short)
 
-- **Sharpe:** 5 yıllık günlük düzeltilmiş getiri, risksiz faiz ^IRX, ×√252
-- **OOS Sharpe:** ilk %70 örneklem içi, son %30 örneklem dışı
-- **Permütasyon p:** işaret çevirme testi, 5.000 tekrar, tek yönlü
-- **IV:** ~42 güne en yakın vade (25–60 gün), fiyata en yakın 2 kullanım fiyatında call + put IV ortalaması
-- **Finansallar:** son tamamlanan mali yıl (Yahoo Finance)
+- **Sharpe:** 5 years of daily adjusted returns, risk-free rate ^IRX, ×√252
+- **OOS Sharpe:** first 70% in-sample, last 30% out-of-sample
+- **Permutation p:** sign-flip test, 5,000 repetitions, one-sided
+- **IV:** expiry closest to 42 days (25–60), average call + put IV at the 2 strikes nearest the price
+- **Financials:** last completed fiscal year (Yahoo Finance)
 
-Yatırım tavsiyesi değildir.
+Not investment advice.
 
-## Yerelde çalıştırma
+## Run locally
 
 ```bash
 pip install -r requirements.txt
-python screener/update.py            # veriyi çek ve docs/ altına yaz
-python screener/update.py --offline  # yalnızca şablondan sayfayı yeniden üret
+python screener/update.py            # fetch data and write docs/
+python screener/update.py --offline  # rebuild the page from docs/data.json only
 ```
