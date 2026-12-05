@@ -163,7 +163,7 @@ const AM=__META__;
 let U=/^#(ai|yapay-zeka)$/.test(location.hash)?'ai':'n50';
 let D=ALL[U],M=AM[U];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const nf=(x,d)=>x==null||!isFinite(x)?'–':x.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const nf=(x,d)=>x==null||!isFinite(x)?'–':(x<0?'−':'')+Math.abs(x).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
 const pc=(x,d=1)=>x==null||!isFinite(x)?'–':(x<0?'−':'')+nf(Math.abs(x*100),d)+'%';
 const bn=m=>m==null?'–':(m<0?'−':'')+nf(Math.abs(m)/1000,1);
 const cls=x=>x!=null&&x<0?' class="neg"':'';

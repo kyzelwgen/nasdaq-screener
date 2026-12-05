@@ -181,7 +181,48 @@ def _row(df, names, col):
     return None
 
 
+_FX = {}
+
+
+def fx_to_usd(cur):
+    """Conversion rate for statements reported in a non-USD currency (e.g. TSM: TWD, SKHY: KRW)."""
+    import yfinance as yf
+    if not cur or cur == "USD":
+        return 1.0
+    if cur not in _FX:
+        rate = None
+        try:
+            rate = fnum(yf.Ticker(f"{cur}USD=X").fast_info.get("lastPrice"))
+        except Exception as e:
+            log(f"  FX {cur} hata: {e}")
+        _FX[cur] = rate
+    return _FX[cur]
+
+
+MONEY_KEYS = ["rev", "ni", "niP", "ocf", "capex", "fcf", "cash", "debt", "nd", "eq", "assets"]
+
+
 def financials(tk):
+    F = _financials(tk)
+    if F is None:
+        return None
+    try:
+        cur = (tk.info or {}).get("financialCurrency") or "USD"
+    except Exception:
+        cur = "USD"
+    rate = fx_to_usd(cur)
+    if rate is None:
+        log(f"  FX oranı yok ({cur}); finansallar atlandı")
+        return None
+    if rate != 1.0:
+        for k in MONEY_KEYS:
+            if F.get(k) is not None:
+                F[k] *= rate
+        F["cur"] = cur
+    return F
+
+
+def _financials(tk):
     inc, cf, bs = tk.income_stmt, tk.cashflow, tk.balance_sheet
     if inc is None or inc.empty or "Total Revenue" not in inc.index:
         return None
@@ -366,7 +407,7 @@ def fetch_universe(members, prev_rows, prices, rf, qqq, today, year):
             if F is None and t in prev and prev[t].get("fy"):
                 F = {k: prev[t].get(k) for k in FIN_KEYS + ["niP", "capex", "assets"]}
             rows.append(make_row(t, name, sec, mcap or 0, p["last"], iv, ivexp, p, F, year))
-            log(f"  {t}: ok  s={p['s'] and round(p['s'], 2)} iv={iv and round(iv, 3)} fy={F and F['fy']}")
+            log(f"  {t}: ok  s={p['s'] and round(p['s'], 2)} iv={iv and round(iv, 3)} fy={F and F['fy']} cur={F and F.get('cur', 'USD')} rev={F and round(F['rev'] or 0)}")
         except Exception as e:
             failed.append(t)
             log(f"  {t}: HATA {e}")
